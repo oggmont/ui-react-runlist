@@ -262,10 +262,10 @@ nginx sends the upstream's host name as `Host` and SNI, so `API_UPSTREAM` can al
 
 Runlist has two environments. **Use dev for everything except real use**, so prod stays inside the GCP free tier and doesn't get billed.
 
-| Environment | Where it runs                                                                                                                                                                                                            | What it's for                                                                                             |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
-| **dev**     | Docker on the owner's Mac (not GCP): the database (db-postgresql-runlist, `make up`), the API (restapi-spring-runlist, `make up`, http://localhost:8081) and the UI (ui-react-runlist, `make up`, http://localhost:5173) | Development, testing, trying changes, demos, end-to-end and load tests. Free; use it as much as you like. |
-| **prod**    | GCP project `runlist-514701` (free tier): the UI at https://runlist-ui-894040023319.us-central1.run.app, the API on Cloud Run (internal only), PostgreSQL on the e2-micro VM `runlist-db`                                | Real use, a few sessions a week.                                                                          |
+| Environment | Where it runs                                                                                                                                                                                                             | What it's for                                                                                             |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| **dev**     | Docker on your own machine (not GCP): the database (db-postgresql-runlist, `make up`), the API (restapi-spring-runlist, `make up`, http://localhost:8081) and the UI (ui-react-runlist, `make up`, http://localhost:5173) | Development, testing, trying changes, demos, end-to-end and load tests. Free; use it as much as you like. |
+| **prod**    | a GCP project (free tier): the UI at https://runlist-ui-894040023319.us-central1.run.app, the API on Cloud Run (internal only), PostgreSQL on the e2-micro VM `runlist-db`                                                | Real use, a few sessions a week.                                                                          |
 
 Rules for prod:
 
@@ -285,7 +285,7 @@ The UI runs on Cloud Run at **https://runlist-ui-894040023319.us-central1.run.ap
 [.github/workflows/deploy.yml](.github/workflows/deploy.yml) does the following:
 
 - **On every push and pull request:** runs `npm run check`.
-- **On pushes to `main`, or when you run it by hand:** builds the `prod` image, pushes it to Artifact Registry (`us-central1-docker.pkg.dev/runlist-514701/runlist/ui`) and deploys the Cloud Run service `runlist-ui`.
+- **On pushes to `main`, or when you run it by hand:** builds the `prod` image, pushes it to Artifact Registry (`us-central1-docker.pkg.dev/<project-id>/runlist/ui`) and deploys the Cloud Run service `runlist-ui`.
 
 The service has 1 vCPU and 256 MiB, scales from 0 to 2 instances and is billed per request. The workflow authenticates without keys, through Workload Identity Federation.
 
