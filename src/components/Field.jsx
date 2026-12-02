@@ -55,17 +55,17 @@ export function Field({
         <input {...shared} type={type} />
       )}
       {hint && (
-        <span id={hintId} className={styles.hint}>
+        <span id={hintId} className={styles.hint} data-testid="field-hint">
           {hint}
         </span>
       )}
       {error && (
-        <span id={errorId} className={styles.error}>
+        <span id={errorId} className={styles.error} data-testid="field-error">
           {error}
         </span>
       )}
       {counter && (
-        <span className={`${styles.counter} num`} aria-hidden="true">
+        <span className={`${styles.counter} num`} aria-hidden="true" data-testid="field-counter">
           {counter}
         </span>
       )}

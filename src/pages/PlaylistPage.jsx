@@ -243,17 +243,21 @@ export default function PlaylistPage() {
       <div className={styles.head}>
         <Cover playlist={playlist} className={styles.cover} />
         <div className={styles.headText}>
-          <span className={`lbl-caps ${styles.badge}`}>
+          <span className={`lbl-caps ${styles.badge}`} data-testid="playlist-badge">
             {badge.locked && <Lock size={14} aria-hidden="true" />}
             {badge.text}
           </span>
           <h1 className={`disp ${styles.hero}`}>{playlist.name}</h1>
-          <Link to={`/u/${playlist.owner.username}`} className={styles.owner}>
+          <Link to={`/u/${playlist.owner.username}`} className={styles.owner} data-testid="playlist-owner">
             <Avatar user={playlist.owner} size={32} />
             <span>{playlist.owner.display_name}</span>
           </Link>
-          {playlist.description && <p className={styles.description}>{playlist.description}</p>}
-          <div className={`${styles.meta} num`}>
+          {playlist.description && (
+            <p className={styles.description} data-testid="playlist-description">
+              {playlist.description}
+            </p>
+          )}
+          <div className={`${styles.meta} num`} data-testid="playlist-meta">
             {songCount(n)} · {formatTotalTime(playlist.duration_ms)} ·{' '}
             {favoriteCount(playlist.follower_count ?? 0)}
           </div>
@@ -332,17 +336,27 @@ export default function PlaylistPage() {
             label={`Songs in ${playlist.name}`}
             rows={rows}
             renderAction={renderAction}
-            footer={hidden > 0 && <div className={styles.more}>… and {hidden} more songs</div>}
+            footer={
+              hidden > 0 && (
+                <div className={styles.more} data-testid="playlist-more">
+                  … and {hidden} more songs
+                </div>
+              )
+            }
           />
           {owner && (
-            <div className={styles.capacity}>
+            <div className={styles.capacity} data-testid="playlist-capacity">
               <span className="num">
                 <b className={styles.strong}>{n}</b> / {MAX_TRACKS} songs
               </span>
               <span className={styles.meter} aria-hidden="true">
                 <i style={{ width: `${Math.min(100, (n / MAX_TRACKS) * 100)}%` }} />
               </span>
-              {n >= MAX_TRACKS && <b className={styles.full}>Full</b>}
+              {n >= MAX_TRACKS && (
+                <b className={styles.full} data-testid="playlist-full">
+                  Full
+                </b>
+              )}
             </div>
           )}
         </div>

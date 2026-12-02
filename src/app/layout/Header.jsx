@@ -63,7 +63,7 @@ export function Header() {
         </DropdownMenu.Trigger>
         <DropdownMenu.Portal>
           <DropdownMenu.Content className={styles.menu} align="end" sideOffset={8}>
-            <DropdownMenu.Label className={styles.menuLabel}>
+            <DropdownMenu.Label className={styles.menuLabel} data-testid="account-menu-label">
               <b>{user.display_name}</b>
               <span className="muted">@{user.username}</span>
             </DropdownMenu.Label>

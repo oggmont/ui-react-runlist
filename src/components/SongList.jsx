@@ -42,22 +42,24 @@ function SongRow({ row, action }) {
   const { track, number } = row;
   const artists = (track.artists ?? []).join(', ');
   return (
-    <div className={`${styles.row} ${row.highlight ? styles.just : ''}`} role="row">
-      <span className={`${styles.n} num`} role="cell">
+    <div className={`${styles.row} ${row.highlight ? styles.just : ''}`} role="row" data-testid="song-row">
+      <span className={`${styles.n} num`} role="cell" data-testid="song-number">
         {number}
       </span>
       <span className={styles.t} role="cell">
-        <b>{track.name}</b>
+        <b data-testid="song-title">{track.name}</b>
         {/* Phone: the artist and album columns (hidden there) fold into this second line. */}
-        <span className={styles.sub}>{[artists, track.album?.title].filter(Boolean).join(' · ')}</span>
+        <span className={styles.sub} data-testid="song-sub">
+          {[artists, track.album?.title].filter(Boolean).join(' · ')}
+        </span>
       </span>
-      <span className={styles.a} role="cell" title={artists}>
+      <span className={styles.a} role="cell" title={artists} data-testid="song-artist">
         {artists}
       </span>
-      <span className={styles.a} role="cell" title={track.album?.title}>
+      <span className={styles.a} role="cell" title={track.album?.title} data-testid="song-album">
         {track.album?.title}
       </span>
-      <span className={`${styles.d} num`} role="cell">
+      <span className={`${styles.d} num`} role="cell" data-testid="song-time">
         {track.duration}
       </span>
       <span className={styles.act} role="cell">

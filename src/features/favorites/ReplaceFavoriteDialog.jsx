@@ -28,11 +28,11 @@ export function ReplaceFavoriteDialog({ incoming, favorites, me, onCancel, onRep
     >
       <div className={styles.list} role="radiogroup" aria-label="Favorite to replace">
         {sortByName(favorites).map((favorite) => (
-          <label key={favorite.playlist_id} className={styles.pick}>
+          <label key={favorite.playlist_id} className={styles.pick} data-testid="replace-option">
             <Cover playlist={favorite} className={styles.cover} />
             <span className={styles.text}>
               <b>{favorite.name}</b>
-              <span className={styles.meta}>
+              <span className={styles.meta} data-testid="replace-meta">
                 {byOwner(favorite.owner, me)} · {replaceConsequence(favorite, me)}
               </span>
             </span>

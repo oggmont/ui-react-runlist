@@ -40,7 +40,7 @@ export default function DiscoverPage() {
           <h1 className="disp">Discover playlists</h1>
           <p className="muted">
             Public playlists from other people. Your favorites:{' '}
-            <b className={`${styles.strong} num`}>
+            <b className={`${styles.strong} num`} data-testid="discover-favorite-count">
               {count} of {MAX_FAVORITES}
             </b>
           </p>

@@ -84,7 +84,7 @@ export default function ProfilePage() {
           {person ? (
             <>
               <h1 className={`disp ${styles.hero}`}>{person.display_name}</h1>
-              <div className="muted">
+              <div className="muted" data-testid="profile-handle">
                 @{person.username}
                 {country && ` · ${country}`}
               </div>
@@ -94,7 +94,9 @@ export default function ProfilePage() {
                   <Button size="sm" icon={Pencil} disabledReason="Coming after v1">
                     Edit profile
                   </Button>
-                  <span className={styles.hint}>Coming after v1</span>
+                  <span className={styles.hint} data-testid="profile-hint">
+                    Coming after v1
+                  </span>
                   {/* Phones have no account menu: log out from your own profile (the Me tab). */}
                   <Button
                     size="sm"

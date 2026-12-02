@@ -9,12 +9,18 @@ import styles from './PlaylistCard.module.css';
 /** Cover, name (two lines at most), meta line. The card is one link; the heart is its own button. */
 export function PlaylistCard({ playlist, meta, heart = true }) {
   return (
-    <div className={styles.card}>
+    <div className={styles.card} data-testid="playlist-card">
       <Link to={`/playlists/${playlist.playlist_id}`} className={styles.link} title={playlist.name}>
         <Cover playlist={playlist} />
         <span className={styles.text}>
-          <span className={styles.name}>{playlist.name}</span>
-          {meta && <span className={styles.meta}>{meta}</span>}
+          <span className={styles.name} data-testid="card-name">
+            {playlist.name}
+          </span>
+          {meta && (
+            <span className={styles.meta} data-testid="card-meta">
+              {meta}
+            </span>
+          )}
         </span>
       </Link>
       {heart && <FavoriteHeart playlist={playlist} className={styles.heart} />}
@@ -25,7 +31,7 @@ export function PlaylistCard({ playlist, meta, heart = true }) {
 /** Dashed square for an empty favorite slot; only on your own Home and profile. */
 export function EmptySlot() {
   return (
-    <div className={styles.card}>
+    <div className={styles.card} data-testid="empty-slot">
       <Link to="/discover" className={styles.slot} aria-label="Empty favorite slot: find a playlist">
         <Plus size={20} aria-hidden="true" />
         <span>Find a playlist</span>

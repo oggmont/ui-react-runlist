@@ -15,10 +15,20 @@ const FILTER_FROM = 8;
 function MenuItem({ item, onPick }) {
   const { playlist, full, added, disabled, status } = item;
   return (
-    <DropdownMenu.Item className={styles.item} disabled={disabled} onSelect={() => onPick(playlist)}>
+    <DropdownMenu.Item
+      className={styles.item}
+      disabled={disabled}
+      onSelect={() => onPick(playlist)}
+      data-testid="add-menu-item"
+    >
       <Cover playlist={playlist} className={styles.cover} />
-      <span className={styles.name}>{playlist.name}</span>
-      <span className={`${styles.status} ${full ? styles.full : ''} ${added ? styles.added : ''} num`}>
+      <span className={styles.name} data-testid="add-menu-name">
+        {playlist.name}
+      </span>
+      <span
+        data-testid="add-menu-status"
+        className={`${styles.status} ${full ? styles.full : ''} ${added ? styles.added : ''} num`}
+      >
         {status}
       </span>
     </DropdownMenu.Item>
@@ -68,7 +78,7 @@ function MenuBody({ track, onPick, onNew }) {
     );
   } else if (query.isError) {
     body = (
-      <div className={styles.none}>
+      <div className={styles.none} data-testid="add-menu-message">
         Couldn&apos;t load your playlists.{' '}
         <button type="button" className={styles.retry} onClick={() => query.refetch()}>
           Try again
@@ -76,7 +86,11 @@ function MenuBody({ track, onPick, onNew }) {
       </div>
     );
   } else if (items.length === 0) {
-    body = <div className={styles.none}>You don&apos;t have a playlist yet.</div>;
+    body = (
+      <div className={styles.none} data-testid="add-menu-message">
+        You don&apos;t have a playlist yet.
+      </div>
+    );
   } else {
     const visible = filterByName(items, filter);
     body = (
@@ -106,7 +120,11 @@ function MenuBody({ track, onPick, onNew }) {
           {visible.map((item) => (
             <MenuItem key={item.playlist.playlist_id} item={item} onPick={onPick} />
           ))}
-          {visible.length === 0 && <div className={styles.none}>No playlists match “{filter}”.</div>}
+          {visible.length === 0 && (
+            <div className={styles.none} data-testid="add-menu-message">
+              No playlists match “{filter}”.
+            </div>
+          )}
         </DropdownMenu.Group>
       </>
     );
@@ -145,6 +163,7 @@ export function AddToPlaylistMenu({ track, onAdded }) {
       <DropdownMenu.Portal>
         <DropdownMenu.Content
           className={`${styles.menu} sheet-on-phone`}
+          data-testid="add-menu"
           align="end"
           sideOffset={6}
           collisionPadding={12}

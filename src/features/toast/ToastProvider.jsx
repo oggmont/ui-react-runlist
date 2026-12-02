@@ -33,9 +33,12 @@ export function ToastProvider({ children }) {
             onOpenChange={handleOpenChange}
             type={current.variant === 'error' ? 'foreground' : 'background'}
             data-variant={current.variant}
+            data-testid="toast"
           >
             <Icon className={styles.icon} size={20} aria-hidden="true" />
-            <Toast.Description className={styles.message}>{current.message}</Toast.Description>
+            <Toast.Description className={styles.message} data-testid="toast-message">
+              {current.message}
+            </Toast.Description>
             {current.action && (
               <Toast.Action altText={current.action.label} asChild>
                 <button type="button" className={styles.action} onClick={current.action.onAction}>

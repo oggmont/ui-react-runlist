@@ -1,17 +1,18 @@
-# ui-react-music
+# ui-react-runlist
 
-**Runlist**, the React web UI of the music-db playlist platform: search the catalog, collect songs into playlists, favorite the best ones, and keep five on your profile. It's a single-page app that talks to the Spring REST API in [restapi-spring-music](https://github.com/oggmont/restapi-spring-music).
+**Runlist**, the React web UI of the music-db playlist platform: search the catalog, collect songs into playlists, favorite the best ones, and keep five on your profile. It's a single-page app that talks to the Spring REST API in [restapi-spring-runlist](https://github.com/oggmont/restapi-spring-runlist).
 
-**The design comes first.** Everything here follows [design-music-system](https://github.com/oggmont/design-music-system):
+**The design comes first.** Everything here follows [design-system-runlist](https://github.com/oggmont/design-system-runlist):
 
-| Design document                                                                                         | What it decides here                                                      |
-| ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| [UI-Design.md](https://github.com/oggmont/design-music-system/blob/main/UI-Design.md)                   | Screens S1–S8, routes, product rules (BR-01…BR-15), decisions (D-01…D-13) |
-| [ui/Design-System.md](https://github.com/oggmont/design-music-system/blob/main/ui/Design-System.md)     | Tokens, type, components and their states, copy (Proposal A, _Sleeve_)    |
-| [ui/mockups/index.html](https://github.com/oggmont/design-music-system/blob/main/ui/mockups/index.html) | Clickable high-fidelity mockups of every screen                           |
-| [API-Design.md](https://github.com/oggmont/design-music-system/blob/main/API-Design.md)                 | The API contract: endpoints, errors, JWT tokens, `ETag` / `If-Match`      |
+| Design document                                                                                           | What it decides here                                                      |
+| --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| [UI-Design.md](https://github.com/oggmont/design-system-runlist/blob/main/UI-Design.md)                   | Screens S1–S8, routes, product rules (BR-01…BR-15), decisions (D-01…D-16) |
+| [ui/Design-System.md](https://github.com/oggmont/design-system-runlist/blob/main/ui/Design-System.md)     | Tokens, type, components and their states, copy (Proposal A, _Sleeve_)    |
+| [ui/mockups/index.html](https://github.com/oggmont/design-system-runlist/blob/main/ui/mockups/index.html) | Clickable high-fidelity mockups of every screen                           |
+| [API-Design.md](https://github.com/oggmont/design-system-runlist/blob/main/API-Design.md)                 | The API contract: endpoints, errors, JWT tokens, `ETag` / `If-Match`      |
+| [UI-Test-Design.md](https://github.com/oggmont/design-system-runlist/blob/main/UI-Test-Design.md)         | End-to-end test cases for every screen and flow (Selenium or TestCafe)    |
 
-> **Scope:** every screen works on a desktop, a tablet and a phone, as [UI-Design.md § Responsive behavior](https://github.com/oggmont/design-music-system/blob/main/UI-Design.md#responsive-behavior) describes. See [Phone and tablet](#phone-and-tablet).
+> **Scope:** every screen works on a desktop, a tablet and a phone, as [UI-Design.md § Responsive behavior](https://github.com/oggmont/design-system-runlist/blob/main/UI-Design.md#responsive-behavior) describes. See [Phone and tablet](#phone-and-tablet).
 
 ## Contents
 
@@ -51,7 +52,7 @@
 ## Requirements
 
 - [Docker](https://docs.docker.com/get-docker/) with Compose v2
-- The **API** running in Docker: [restapi-spring-music](https://github.com/oggmont/restapi-spring-music) (`make up` there), which in turn needs the database from [db-postgresql-music](https://github.com/oggmont/db-postgresql-music). The UI joins their Docker network, `music-db_default`.
+- The **API** running in Docker: [restapi-spring-runlist](https://github.com/oggmont/restapi-spring-runlist) (`make up` there), which in turn needs the database from [db-postgresql-runlist](https://github.com/oggmont/db-postgresql-runlist). The UI joins their Docker network, `music-db_default`.
 - For development outside Docker: **Node.js 22.12 or newer** (26 recommended: `nvm use`, or `brew install node`).
 
 Check that the API is up: `curl http://localhost:8081/actuator/health` should answer `{"status":"UP"}`.
@@ -65,7 +66,7 @@ make up    # docker compose up -d --build
 
 Open **http://localhost:5173**. The source folder is mounted into the container, so edits hot-reload. `make logs` follows the log; `make down` stops it.
 
-To get an account, use **Create an account** on the login page. The seed users (`ana.garcia`, `ben.carter`, …) have no password; an API admin can set one with `PUT /admin/users/{username}/password` (see the API's README).
+To get an account, use **Create an account** on the login page. The database seed has one user, the admin `oscargm`, whose password comes from the API's configuration; the users in the design's examples (`ana.garcia`, `ben.carter`, …) aren't in the seed.
 
 |                                                  | URL                                                                              |
 | ------------------------------------------------ | -------------------------------------------------------------------------------- |
@@ -134,15 +135,15 @@ Browser ──► http://localhost:5173  (Vite dev server, container "music-ui")
 - **Errors** use the API's envelope `{ error: { code, message, details[] } }`, surfaced as `ApiError` (`status`, `code`, `details`). Codes map to the design's copy: `invalid_credentials`, `username_taken`, `email_taken`, `weak_password`, `playlist_full`, `playlist_limit_reached`, `favorite_limit_reached`, and so on.
 - **Words.** The UI says _song_ and _favorite_; the API says _track_ and _follow_ (UI-Design.md § Vocabulary).
 
-| Screen                | API calls                                                                                                                                                                                     |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| S1 Login / S2 Sign up | `POST /auth/login`, `GET /me`, `GET /reference/countries`, `POST /users`, `POST /auth/refresh`, `POST /auth/logout`                                                                           |
-| S3 Home               | `GET /me/following/playlists?sort=name`, `GET /tracks/random?limit=6`, `GET /playlists/random?limit=4`, `GET /me/playlists?role=owner`                                                        |
-| S4 Songs              | `GET /tracks/random?limit=20&exclude=…`, `GET /tracks?q=…&limit=20&offset=…`; add menu: `GET /me/playlists?role=owner&sort=name&contains_track=…`, `POST /playlists/{id}/tracks` + `If-Match` |
-| S5 Create playlist    | `POST /playlists { name, description, track_ids? }` (always private)                                                                                                                          |
-| S6 Discover           | `GET /playlists/random?limit=12&exclude=…`, `PUT`/`DELETE /me/following/playlists/{id}` (with `{ replaces }` to swap)                                                                         |
-| S7 Playlist           | `GET /playlists/{id}`, `GET /playlists/{id}/tracks`, `PATCH /playlists/{id}`, `DELETE /playlists/{id}`, `DELETE /playlists/{id}/tracks/{position}`                                            |
-| S8 Profile            | `GET /users/{username}`, `GET /users/{username}/favorites?sort=name`                                                                                                                          |
+| Screen                | API calls                                                                                                                                                                                                                                                                                |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| S1 Login / S2 Sign up | `POST /auth/login`, `GET /me`, `GET /reference/countries`, `POST /users`, `POST /auth/refresh`, `POST /auth/logout`                                                                                                                                                                      |
+| S3 Home               | `GET /me/following/playlists?sort=name`, `GET /tracks/random?limit=6`, `GET /playlists/random?limit=4`, `GET /me/playlists?role=owner&sort=created`                                                                                                                                      |
+| S4 Songs              | `GET /tracks/random?limit=20&exclude=…`, `GET /tracks?q=…&limit=20&offset=…`; add menu: `GET /me/playlists?role=owner&sort=name&contains_track=…`, `POST /playlists/{id}/tracks` + `If-Match`                                                                                            |
+| S5 Create playlist    | `POST /playlists { name, description, track_ids? }` (always private)                                                                                                                                                                                                                     |
+| S6 Discover           | `GET /playlists/random?limit=12&exclude=…`, `PUT`/`DELETE /me/following/playlists/{id}` (with `{ replaces }` to swap)                                                                                                                                                                    |
+| S7 Playlist           | `GET /playlists/{id}`, `GET /playlists/{id}/tracks?limit=100`, `PATCH /playlists/{id}`, `DELETE /playlists/{id}`, `DELETE /playlists/{id}/tracks/{position}`, `POST /playlists/{id}/tracks` (Undo; a visitor's Add into their own playlist), `PUT`/`DELETE /me/following/playlists/{id}` |
+| S8 Profile            | `GET /users/{username}`, `GET /users/{username}/favorites?sort=name` (someone else's), `GET /me/following/playlists?sort=name` (your own), `GET /reference/countries`                                                                                                                    |
 
 ## Screens and routes
 
@@ -155,12 +156,13 @@ Browser ──► http://localhost:5173  (Vite dev server, container "music-ui")
 | `/playlists/:id`               | S7 Playlist                                                                    | no for public playlists (shared links work signed out) |
 | `/u/:username`                 | S8 Profile                                                                     | no                                                     |
 | `/me`                          | Redirects to `/u/{your username}`                                              | yes                                                    |
+| anything else                  | Not found: "This page doesn't exist" with Go to Home                           | no                                                     |
 
-S5 _Create playlist_, _Edit details_, _Replace a favorite_ and _Last favorite_ are dialogs, not routes. Every product rule is shown before the API enforces it: 5 favorites, 20 songs per playlist, 20 playlists, new playlists private, visibility follows favorites.
+Signed out, the signed-in routes go to Login and come back after it. On someone else's playlist, signed-in visitors get **+ Add** on each song row (D-16); the owner gets ⋯ (Remove). S5 _Create playlist_, _Edit details_, _Replace a favorite_ and _Last favorite_ are dialogs, not routes. Every product rule is shown before the API enforces it: 5 favorites, 20 songs per playlist, 20 playlists, new playlists private, visibility follows favorites.
 
 ## Phone and tablet
 
-The layout follows [UI-Design.md § Responsive behavior](https://github.com/oggmont/design-music-system/blob/main/UI-Design.md#responsive-behavior) and the phone frames of the [mockups](https://github.com/oggmont/design-music-system/blob/main/ui/mockups/index.html). It's done in CSS: plain media queries, with the breakpoints written out because CSS variables can't be used in a media query. The one exception is the tab bar, a separate component.
+The layout follows [UI-Design.md § Responsive behavior](https://github.com/oggmont/design-system-runlist/blob/main/UI-Design.md#responsive-behavior) and the phone frames of the [mockups](https://github.com/oggmont/design-system-runlist/blob/main/ui/mockups/index.html). It's done in CSS: plain media queries, with the breakpoints written out because CSS variables can't be used in a media query. The one exception is the tab bar, a separate component.
 
 | Width                    | What changes                                                                                                                                                                                                                                                                                                                                                                                                              |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -171,7 +173,7 @@ The layout follows [UI-Design.md § Responsive behavior](https://github.com/oggm
 How some of it works:
 
 - **Bottom sheets.** Every Radix `DropdownMenu.Content` carries the global class `sheet-on-phone`. Under 640 px, [global.css](src/styles/global.css) overrides the inline styles Radix puts on its popper wrapper, so the menu sits at the bottom with a grab handle and a scrim. A tap on the scrim is a tap outside the menu, so it closes. Keyboard handling, roles and focus stay the menu's own. A new menu needs that class too.
-- **Log out on a phone.** The account menu (avatar) is hidden on a phone, as in the mockups, so your own profile, the **Me** tab, has a **Log out** button. It's shown only under 640 px. The mockups have no log out on a phone, so this is a proposed design addition.
+- **Log out on a phone.** The account menu (avatar) is hidden on a phone, as in the mockups, so your own profile, the **Me** tab, has a **Log out** button. It's shown only under 640 px. The mockups have no log out on a phone; the design records it as D-15.
 - **iPhone details.** `viewport-fit=cover`, with `env(safe-area-inset-*)` keeping the header, tab bar, sheets and dialogs clear of the notch and home indicator. Fields use 16 px text, because Safari zooms into smaller ones. Hover effects on song rows, cards, hearts and the Add button only apply on devices that can hover, so a tap doesn't leave them highlighted. Touch targets are 44 px.
 - **Add to Home Screen.** [public/manifest.webmanifest](public/manifest.webmanifest) and `apple-touch-icon.png` make Runlist open full screen with its own icon. The session lasts as long as the tab (D-11), so fully closing the app can sign you out.
 
@@ -217,7 +219,7 @@ src/
 
 ## Tests
 
-Unit tests only (`*.test.js` / `*.test.jsx` next to the code). End-to-end tests (Selenium/Cypress) live in a separate repository.
+Unit tests only (`*.test.js` / `*.test.jsx` next to the code). End-to-end tests (Selenium in Python or Java, or TestCafe) live in a separate repository, built from [UI-Test-Design.md](https://github.com/oggmont/design-system-runlist/blob/main/UI-Test-Design.md).
 
 ```bash
 npm run test:run       # once
@@ -232,7 +234,12 @@ npm run test:coverage  # coverage report in coverage/
 
 Every request in a test must be mocked; an unmocked request fails the test.
 
-**For e2e tests:** the dev server answers on the Docker network at `http://music-ui:5173`, and the production image at `http://music-ui-prod:8080` (with `--profile prod`). Use `ALLOWED_HOSTS` for any other host name.
+**For e2e tests** ([UI-Test-Design.md](https://github.com/oggmont/design-system-runlist/blob/main/UI-Test-Design.md) has the cases and the build guide):
+
+- **Where:** dev only, never prod. The dev server answers on the Docker network at `http://music-ui:5173`, and the production image at `http://music-ui-prod:8080` (with `--profile prod`). Use `ALLOWED_HOSTS` for any other host name.
+- **Locators:** by role and accessible name or label. There are no `data-testid` attributes, and CSS Modules hash every class name, so classes change with each build.
+- **Fast login:** get a refresh token from the API (`POST /auth/login`), set it as `sessionStorage['runlist.refresh_token']` on the app's origin, then open the page. Use a new token for every test: refresh tokens are single use, and reusing one revokes the session (so don't replay saved browser storage).
+- **Rate limit:** only the production image limits log in, refresh and sign-up (10 a minute per IP). Run the suite against the dev server, and call the API directly (`http://localhost:8081`) for setup.
 
 ## Docker image
 
@@ -273,6 +280,8 @@ The production image also runs in dev with `make up-prod` (http://localhost:8082
 
 The UI runs on Cloud Run at **https://runlist-ui-894040023319.us-central1.run.app**, inside the GCP free tier. It's the `prod` image, with `API_UPSTREAM` set to the API's Cloud Run URL.
 
+**Running now (2026-12-01):** build `62521a9` (_Reload once when a deploy replaced the build under an open tab_), deployed 2026-11-14. Later commits change Markdown only, so they didn't deploy. To see the latest deploy: `gh run list --workflow deploy.yml --branch main --event push -L 1`.
+
 [.github/workflows/deploy.yml](.github/workflows/deploy.yml) does the following:
 
 - **On every push and pull request:** runs `npm run check`.
@@ -294,7 +303,7 @@ The first page after a quiet period can take a few seconds, while Cloud Run star
 
 | Problem                                         | Fix                                                                                                                                                                                                                                                                               |
 | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `network music-db_default not found`            | Start the database and API first (`make up` in db-postgresql-music and restapi-spring-music).                                                                                                                                                                                     |
+| `network music-db_default not found`            | Start the database and API first (`make up` in db-postgresql-runlist and restapi-spring-runlist).                                                                                                                                                                                 |
 | Pages load but data doesn't (502/504 on `/api`) | The API isn't running or isn't healthy: `docker ps`, then `curl localhost:8081/actuator/health`.                                                                                                                                                                                  |
 | `403` on the dev server from another host name  | Vite only allows `localhost` and `music-ui`. Add the host to `ALLOWED_HOSTS`.                                                                                                                                                                                                     |
 | Hot reload misses changes in Docker             | Set `WATCH_POLLING=true` in `.env` and `make up`.                                                                                                                                                                                                                                 |

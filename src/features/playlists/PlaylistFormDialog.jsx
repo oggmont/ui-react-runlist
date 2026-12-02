@@ -84,9 +84,11 @@ export function PlaylistFormDialog({ mode = 'create', initial, ownedCount, track
             counter={`${description.length}/${PLAYLIST_DESCRIPTION_MAX}`}
           />
           {editing ? (
-            <p className={styles.note}>Public while anyone has it as a favorite, private otherwise.</p>
+            <p className={styles.note} data-testid="form-note">
+              Public while anyone has it as a favorite, private otherwise.
+            </p>
           ) : (
-            <p className={styles.note}>
+            <p className={styles.note} data-testid="form-note">
               <Lock size={16} aria-hidden="true" />
               <span>
                 Private: only you can see it. Favorite it to make it public.

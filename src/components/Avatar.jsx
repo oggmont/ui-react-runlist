@@ -8,13 +8,18 @@ export function Avatar({ user, size = 40, className }) {
   const style = { width: size, height: size, fontSize: Math.round(size * 0.38) };
   if (user?.avatar_url) {
     return (
-      <span className={cls} style={style} aria-hidden="true">
+      <span className={cls} style={style} aria-hidden="true" data-testid="avatar">
         <img src={user.avatar_url} alt="" />
       </span>
     );
   }
   return (
-    <span className={cls} style={{ ...style, background: avatarColor(user?.username) }} aria-hidden="true">
+    <span
+      className={cls}
+      style={{ ...style, background: avatarColor(user?.username) }}
+      aria-hidden="true"
+      data-testid="avatar"
+    >
       {initials(user?.display_name ?? user?.username)}
     </span>
   );
