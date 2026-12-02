@@ -1,4 +1,12 @@
-import { compareNames, firstName, initials, normalize, sortByName, suggestUsername } from './text';
+import {
+  accountMenuLabel,
+  compareNames,
+  firstName,
+  initials,
+  normalize,
+  sortByName,
+  suggestUsername,
+} from './text';
 
 describe('text', () => {
   it('suggests a username from a name: lower case, no accents, dots for spaces', () => {
@@ -24,5 +32,19 @@ describe('text', () => {
     expect(initials('Ana García')).toBe('AG');
     expect(initials('kenji')).toBe('K');
     expect(initials('')).toBe('');
+  });
+});
+
+describe('accountMenuLabel', () => {
+  it('contains the initials the button shows', () => {
+    expect(accountMenuLabel({ display_name: 'Ana García', username: 'ana.garcia' })).toBe('Account menu, AG');
+    expect(accountMenuLabel({ display_name: '', username: 'kenji' })).toBe('Account menu');
+    expect(accountMenuLabel({ username: 'kenji' })).toBe('Account menu, K');
+  });
+
+  it('is just "Account menu" with a photo, which shows no text', () => {
+    expect(accountMenuLabel({ display_name: 'Ana García', avatar_url: 'https://x/a.png' })).toBe(
+      'Account menu',
+    );
   });
 });

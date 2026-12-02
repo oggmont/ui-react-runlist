@@ -6,6 +6,7 @@ import { Button, ButtonLink } from '@/components/Button';
 import { Logo } from '@/components/Logo';
 import { useAuth } from '@/features/auth/context';
 import { useCreatePlaylist } from '@/features/playlists/context';
+import { accountMenuLabel } from '@/lib/text';
 import styles from './Header.module.css';
 
 const LINKS = [
@@ -57,7 +58,8 @@ export function Header() {
       {/* On a phone the account menu gives way to the Me tab (log out is on your profile). */}
       <DropdownMenu.Root>
         <DropdownMenu.Trigger asChild>
-          <button type="button" className={styles.me} aria-label="Account menu">
+          {/* The name starts with "Account menu" and contains the initials it shows (WCAG 2.5.3). */}
+          <button type="button" className={styles.me} aria-label={accountMenuLabel(user)}>
             <Avatar user={user} size={36} />
           </button>
         </DropdownMenu.Trigger>

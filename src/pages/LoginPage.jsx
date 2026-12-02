@@ -22,9 +22,11 @@ export default function LoginPage() {
     const errors = {};
     if (!username.trim()) errors.username = 'Enter your username or email.';
     if (!password) errors.password = 'Enter your password.';
+    const form = event.currentTarget;
     setFieldErrors(errors);
     if (Object.keys(errors).length) {
-      event.currentTarget.querySelector('[aria-invalid="true"]')?.focus();
+      // After React renders the errors: only then do the fields have aria-invalid.
+      requestAnimationFrame(() => form.querySelector('[aria-invalid="true"]')?.focus());
       return;
     }
     setSubmitting(true);

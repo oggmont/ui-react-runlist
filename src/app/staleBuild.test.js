@@ -28,6 +28,24 @@ describe('reloading once after a deploy', () => {
     expect(reload).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps the flag and stays pending while a reload started by vite:preloadError lands', async () => {
+    const reload = vi.fn();
+    expect(reloadForNewBuild(reload)).toBe(true); // what main.jsx does before preventing the error
+    const result = importFresh(() => Promise.resolve(undefined), reload);
+    const settled = await Promise.race([
+      result.then(
+        () => 'settled',
+        () => 'settled',
+      ),
+      new Promise((r) => setTimeout(() => r('pending'), 20)),
+    ]);
+    expect(settled).toBe('pending');
+    expect(window.sessionStorage.getItem('runlist.reloadedForNewBuild')).toBe('1');
+    // The next failure, after the reload, shows the error instead of reloading again.
+    expect(reloadForNewBuild(reload)).toBe(false);
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
   it('allows a reload again once a chunk has loaded', async () => {
     const reload = vi.fn();
     reloadForNewBuild(reload);

@@ -12,11 +12,18 @@ export function LoginPromptDialog({ open, onOpenChange }) {
       title="Log in to favorite playlists"
       description="Favorites appear on your profile. You can keep up to 5."
     >
+      {/* The dialog lives above the routes, so close it before going to another page. */}
       <ModalActions>
-        <ButtonLink variant="ghost" to="/signup">
+        <ButtonLink variant="ghost" to="/signup" onClick={() => onOpenChange(false)}>
           Sign up
         </ButtonLink>
-        <ButtonLink variant="primary" to="/login" state={{ from: location }} data-primary>
+        <ButtonLink
+          variant="primary"
+          to="/login"
+          state={{ from: location }}
+          data-primary
+          onClick={() => onOpenChange(false)}
+        >
           Log in
         </ButtonLink>
       </ModalActions>

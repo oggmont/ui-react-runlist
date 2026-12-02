@@ -42,3 +42,13 @@ export function initials(displayName) {
     .join('')
     .toUpperCase();
 }
+
+/**
+ * Accessible name of the header's account button: "Account menu, AG". It contains the initials
+ * the button shows (WCAG 2.5.3, Label in Name). With a photo there's no visible text.
+ */
+export function accountMenuLabel(user) {
+  if (user?.avatar_url) return 'Account menu';
+  const shown = initials(user?.display_name ?? user?.username);
+  return shown ? `Account menu, ${shown}` : 'Account menu';
+}

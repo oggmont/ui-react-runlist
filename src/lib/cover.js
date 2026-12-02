@@ -27,8 +27,14 @@ export function coverSpec(id, name) {
   };
 }
 
+/**
+ * Avatar backgrounds: the cover palette's hues, darkened where needed so white initials reach
+ * 4.5:1 (WCAG AA for text). Covers are decorative and keep their brighter colors.
+ */
+export const AVATAR_PALETTE = ['#2445E0', '#C42A4C', '#1A7A50', '#A35F00', '#5B36C9', '#0E7C86'];
+
 /** Avatar background made from the username (S8). */
 export function avatarColor(username) {
   const sum = [...String(username ?? '')].reduce((acc, ch) => acc + ch.codePointAt(0), 0);
-  return COVER_PALETTE[mod(sum, COVER_PALETTE.length)][0];
+  return AVATAR_PALETTE[mod(sum, AVATAR_PALETTE.length)];
 }

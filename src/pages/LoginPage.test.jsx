@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw/http';
 import { ana, followedPage, tokens } from '@/test/fixtures';
 import { preloadPages, renderApp } from '@/test/render';
@@ -29,6 +29,8 @@ describe('S1 Login', () => {
     expect(screen.getByText('Enter your username or email.')).toBeInTheDocument();
     expect(screen.getByText('Enter your password.')).toBeInTheDocument();
     expect(screen.getByLabelText('Username or email')).toHaveAttribute('aria-invalid', 'true');
+    // Focus moves to the first field with an error, on the first submit (UT-AUTH-01-E1).
+    await waitFor(() => expect(screen.getByLabelText('Username or email')).toHaveFocus());
   });
 
   it('shows one message for a wrong password or an unknown user', async () => {

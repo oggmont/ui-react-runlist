@@ -53,7 +53,7 @@ export const tokens = {
   token_type: 'Bearer',
   expires_in: 900,
   refresh_token: 'refresh-1',
-  refresh_token_expires_in: 1_209_600,
+  refresh_expires_in: 1_209_600,
 };
 
 /** `GET /me/following/playlists` shape. */

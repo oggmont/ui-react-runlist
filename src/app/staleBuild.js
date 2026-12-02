@@ -43,6 +43,10 @@ export function reloadForNewBuild(reload = defaultReload) {
 export async function importFresh(load, reload = defaultReload) {
   try {
     const module = await load();
+    // Vite resolves a failed chunk with undefined when main.jsx prevented its vite:preloadError,
+    // which it does only after starting a reload. Wait for it, and keep the flag: clearing it
+    // here would let the next page load reload again, forever.
+    if (module === undefined) return new Promise(() => {});
     storage()?.removeItem(FLAG);
     return module;
   } catch (error) {

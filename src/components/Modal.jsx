@@ -16,11 +16,35 @@ function focusFirst(event, container) {
 }
 
 /**
+ * Our dialogs open from state, not from a Radix trigger, so Radix has nothing to give focus back
+ * to on close and leaves it on <body>. Remember what had focus when the dialog opened (Radix
+ * hasn't moved focus yet in onOpenAutoFocus) and focus it again on close, if it's still there.
+ */
+function useReturnFocus() {
+  const openerRef = useRef(null);
+  return {
+    remember() {
+      const active = document.activeElement;
+      openerRef.current = active && active !== document.body ? active : null;
+    },
+    onCloseAutoFocus(event) {
+      const opener = openerRef.current;
+      openerRef.current = null;
+      if (opener?.isConnected) {
+        event.preventDefault();
+        opener.focus();
+      }
+    },
+  };
+}
+
+/**
  * Dialog with a title, a ✕ in the corner and actions on the right. Focus is trapped and returns
  * to the opener on close. Esc closes it through `onOpenChange(false)`.
  */
 export function Modal({ open, onOpenChange, title, description, children, closeLabel = 'Close' }) {
   const contentRef = useRef(null);
+  const returnFocus = useReturnFocus();
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -30,7 +54,11 @@ export function Modal({ open, onOpenChange, title, description, children, closeL
           className={styles.dialog}
           /* Without a Description, tell Radix there's nothing to describe the dialog. */
           {...(description ? {} : { 'aria-describedby': undefined })}
-          onOpenAutoFocus={(event) => focusFirst(event, contentRef.current)}
+          onOpenAutoFocus={(event) => {
+            returnFocus.remember();
+            focusFirst(event, contentRef.current);
+          }}
+          onCloseAutoFocus={returnFocus.onCloseAutoFocus}
         >
           <div className={styles.header}>
             <Dialog.Title className={styles.title}>{title}</Dialog.Title>
@@ -66,6 +94,7 @@ export function ConfirmDialog({
   busy = false,
 }) {
   const contentRef = useRef(null);
+  const returnFocus = useReturnFocus();
   return (
     <AlertDialog.Root open={open} onOpenChange={onOpenChange}>
       <AlertDialog.Portal>
@@ -73,7 +102,11 @@ export function ConfirmDialog({
         <AlertDialog.Content
           ref={contentRef}
           className={styles.dialog}
-          onOpenAutoFocus={(event) => focusFirst(event, contentRef.current)}
+          onOpenAutoFocus={(event) => {
+            returnFocus.remember();
+            focusFirst(event, contentRef.current);
+          }}
+          onCloseAutoFocus={returnFocus.onCloseAutoFocus}
         >
           <div className={styles.header}>
             <AlertDialog.Title className={styles.title}>{title}</AlertDialog.Title>
